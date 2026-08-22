@@ -1,1 +1,171 @@
-TBD
+# Betting System Architecture
+
+This page documents the roulette betting system: how the table is generated, how bets are placed and settled, and how it ties into the wheel/tile system. It's aimed at a developer onboarding onto the project for the first time.
+
+## Table of Contents
+
+- [Package Map](#package-map)
+- [Core Concepts](#core-concepts)
+- [Class Reference](#class-reference)
+- [End-to-End Code Flow](#end-to-end-code-flow)
+- [Design Patterns Used](#design-patterns-used)
+- [How to Contribute](#how-to-contribute)
+- [Gotchas & Footguns](#gotchas--footguns)
+
+## Package Map
+
+All core betting logic lives in `io.wasabi.urg.elements.betting`. Two other packages are tightly coupled to it and worth knowing about up front:
+
+- `io.wasabi.urg.elements.game` — `BettingTable` (owns rendering + bet placement, despite living in the `game` package for historical reasons), `Tile` (a single pocket), `Wheel`, `Ball`.
+- `io.wasabi.urg.elements.tiles` — `TileType` and its subclasses (`DefaultTile`, `GoldTile`, `NullTile`, `MetallicTile`, `StripedTile`, `VoidTile`). This is where a tile's actual colour and texture live.
+- `io.wasabi.urg.state.RunState` — the single source of truth for the player's chip balance, tile list, and active bets. Survives screen transitions; `BettingTable` does not.
+
+Files in `io.wasabi.urg.elements.betting`:
+
+| File | Role |
+|---|---|
+| `TableLayoutGenerator.java` | Procedurally builds the entire table layout (grid + every bet zone) from the current tile list. The heart of the system. |
+| `TableLayoutConfig.java` | All geometry constants (cell size, strip widths, dozen count, etc.). Nothing is hardcoded elsewhere. |
+| `TableGeometry.java` | Pure grid-cell math (`cellX`/`cellY`/`cellRect`) shared between the generator and anything that needs to re-derive a cell's position later. |
+| `BettingTableLayout.java` | The immutable output of `TableLayoutGenerator#generate` — every zone, grid position, and the table's bounding rectangle. |
+| `BetZone.java` | A single snap-target on the table (a hit region + the tiles it covers). Every bet type is represented uniformly as one of these. |
+| `BetType.java` | Enum of bet categories (STRAIGHT, SPLIT, STREET, CORNER, SIX_LINE, COLUMN, DOZEN, RED, BLACK, ODD, EVEN, HIGH, LOW) with payout multipliers. |
+| `PocketColor.java` | A single summarising colour (RED/BLACK/GREEN/SPECIAL) for a tile — used only where exactly one answer is needed. |
+| `Bet.java` | A single placed wager: a zone + an amount. Computes win/payout. |
+| `Chip.java` | A visual chip (denomination, position, optionally linked to a `Bet`). |
+| `ChipDenomination.java` | Enum of chip sizes, each a percentage of the player's balance (ONE=1%, FIVE=5%, ... HUNDRED=100%). |
+| `ChipDragController.java` | Input-only: translates touch/drag events into calls on `BettingTable`. Contains no state-mutation logic itself. |
+| `BetScreenButton.java` | Generic clickable UI button (used for the bet/spin button, not betting-specific logic). |
+
+## Core Concepts
+
+### 1. Procedural, regenerate-from-scratch layout
+
+The table is never incrementally patched. Any time the tile list changes (a roguelike card adds/removes/duplicates a pocket), `BettingTable.rebuildLayout()` calls `TableLayoutGenerator.generate()` again and throws away the old `BettingTableLayout`, producing a brand new one. `TableLayoutGenerator` is pure data-in/data-out — no rendering calls — so it's fully testable without a graphics context (in principle; there's currently no test suite in this repo).
+
+The grid is horizontal, like a real table: `TableLayoutConfig.ROWS` is fixed at 3, and columns grow sideways as pockets are added. Numbers fill bottom-to-top within a column, then move to the next column right (matching a real table's 1,2,3 / 4,5,6 layout).
+
+### 2. BetZone as the universal abstraction
+
+Every single bet type — straight, split, corner, street, six-line, column, dozen, red/black/odd/even/high/low — is represented as the same `BetZone` shape: a hit polygon, a chip anchor point, a `BetType`, and a list of covered `Tile`s. This means `ChipDragController` and `BettingTable`'s placement logic never special-case bet types; they just hit-test a flat list of zones. Adding a new bet type means adding a new `build*Zones()` method to `TableLayoutGenerator` — nothing downstream needs to change.
+
+### 3. Duplicate-number tiles collapse to one zone
+
+The roguelike layer can add a second physical tile with a number that's already on the wheel (e.g. to bias probability toward it). `TableLayoutGenerator` groups tiles by NUMBER, not by Tile identity (`groupByNumber`), so duplicates share one grid cell and one `BetZone` — but that zone's `getCoveredTiles()` includes every physical tile with that number, so a bet on it wins if the ball lands on ANY of them. Payouts are unaffected (still one bet, one stake, the normal multiplier).
+
+This has a knock-on effect worth knowing: `BettingTable.isOrphaned()` (used when tiles are removed mid-round) checks per-NUMBER survival, not per-tile — losing one duplicate of a number shouldn't invalidate a bet if another tile with that number still exists.
+
+### 4. Reserve, don't deduct — a single settlement point
+
+Placing a bet does **not** deduct chips from `RunState`. `BettingTable.placeBet()` only checks that the new bet's amount fits within `balance - totalCommitted()` (the sum of everything already pending) and adds a `Bet` to `RunState.activeBets`. This keeps chip denominations stable for the whole betting round (a FIVE chip is always 5% of your real balance, not 5% of whatever's left after prior bets).
+
+The only place chips actually change hands is `RunState.resolveActiveBets()`, called after the ball lands: it sums total staked and total payout across every active bet and applies `chips = chips - totalStaked + totalPayout` in one shot. `clearActiveBets()` (the player clearing their own bets before spinning) just clears the list — there's nothing to refund since nothing was deducted.
+
+### 5. Tile colour/texture is polymorphic, not switch-based
+
+A tile's colour and texture are NOT derived from its number. Each `Tile` delegates to a `TileType` (`DefaultTile`, `GoldTile`, `NullTile`, ...), which independently reports:
+
+- `getTexture()` — whatever texture this tile type actually renders with.
+- `isRed()` / `isBlack()` / `isGreen()` — independent booleans, not a single enum. A striped tile can be both red AND black; a "special" tile (gold, null, etc.) can be none of the three.
+
+`BettingTable` never contains an `instanceof TileType` chain. It calls `tile.getTexture()` generically to render a straight-bet cell, and `tile.isRed()`/`tile.isBlack()` independently to bucket tiles into the RED/BLACK outside bets. A brand new tile type only needs to override the relevant `TileType` methods — no rendering code elsewhere needs to change.
+
+`PocketColor` (RED/BLACK/GREEN/SPECIAL) is a convenience summary used only where a single answer is required (e.g. "which one texture represents this straight-bet cell"). It is derived FROM the booleans above (`TableLayoutGenerator.getColor(Tile)`), never the other way around, and it is deliberately NOT used for RED/BLACK outside-bet bucketing, since that needs to allow a tile to count as both.
+
+## Class Reference
+
+### TableLayoutGenerator
+
+The core of the system. `generate(List<Tile> tiles, float originX, float originY)` returns a `BettingTableLayout`. Internally:
+
+1. Splits tiles into zero-type and standard, sorts standard ascending by number.
+2. Groups by number (`groupByNumber`) — this is where duplicate-number collapsing happens.
+3. Assigns each unique number a grid cell (`assignGridPositions`) — fixed 3 rows, columns grow.
+4. Builds every zone type in turn: straight, horizontal/vertical splits, streets, corners, six-lines, columns, dozens, outside categories (red/black/odd/even/high/low), and zero zones.
+5. Computes the table's overall bounding rectangle.
+
+Two small classification helpers live here too: `isZeroTile(Tile)` (number == 0) and `getColor(Tile)` (see Core Concepts #5 above).
+
+Dozens (`buildDozenZones`) and high/low (inside `buildOutsideCategoryZones`) are both rank-based, not hardcoded to 1-12/13-24/25-36 or 1-18/19-36 — they split the actual current column/number range into `TableLayoutConfig.DOZEN_COUNT` (3) or 2 even groups respectively, so they keep making sense as the roguelike layer changes what numbers exist.
+
+### BettingTableLayout
+
+Immutable snapshot returned by the generator. Holds:
+
+- `Map<Tile, GridPoint2> gridPositions` — every physical tile's cell (duplicates share their number's cell).
+- `List<Tile> zeroTiles`, `List<BetZone> betZones`, `Rectangle tableBounds`, plus `columns`/`rows`/`originX`/`originY`.
+- `getZonesOfType(BetType)` — the main way callers filter zones (rebuilds a filtered list each call, so callers should call it once per frame and reuse the result rather than call it in a loop).
+
+### BetZone / BetType / Bet
+
+- `BetZone` — hit polygon + covered tiles + chip anchor + `BetType`. See Core Concepts #2.
+- `BetType` — enum carrying `payoutMultiplier` (a "total return" multiplier, e.g. STRAIGHT = 36f meaning 36x stake back, not 35x profit) and `requiredPockets` (currently informational only, not enforced anywhere).
+- `Bet` — `wins(Tile)` checks zone membership; `payout(Tile)` returns `amount * multiplier` if it wins, else 0.
+
+### Chip / ChipDenomination
+
+`Chip` is purely visual/interactional state: position, denomination, dragging flag, and an optional link to a `Bet` (null while in the tray or mid-drag). `ChipDenomination` values are percentages of balance (ONE=1% ... HUNDRED=100%) — see Core Concepts #4 for why the percentage is always computed against the real balance, not a shrinking one.
+
+### ChipDragController
+
+Pure input translation. `touchDown`/`touchDragged`/`touchUp` convert screen coordinates to world space and call `BettingTable.getTrayChipAt`/`getPlacedChipAt`/`findNearestZone`/`placeBet`/`beginDragFromTray`/`beginDragFromPlaced`/`discardChip`. It holds no betting state itself — every actual mutation happens in `BettingTable`.
+
+### BettingTable (in `io.wasabi.urg.elements.game`)
+
+Owns three things: bet placement/removal, the chip tray, and rendering. Key methods:
+
+- `rebuildLayout()` — regenerates the layout from `RunState.getTiles()`, drops orphaned bets, rebuilds the tray position. Called from the constructor, `setPosition()`, and every `update()` where the tile list has changed.
+- `placeBet(BetZone, Chip)` — validates against `balance - totalCommitted()`, creates a `Bet`, links it to the chip.
+- `beginDragFromPlaced(Chip)` — picks a placed chip back up, removing its `Bet` (no refund needed, see Core Concepts #4).
+- `render()` — draws, in order: straight-zone tile textures (`drawStraightZoneTextures`/`pickStraightZoneTexture`), outside/dozen zone fills, zone labels (numbers + RED/BLACK/EVEN/ODD/range labels), zone outlines, leftover snap-point markers (split/corner/street/six-line/column — these don't have dedicated shapes yet), and finally the chips (tray, placed, dragging).
+
+`pickStraightZoneTexture` implements the duplicate-number texture priority: if any covered tile is "special" (`PocketColor.SPECIAL`), use the LATEST one; otherwise use whichever base colour has the most covered tiles (ties go to whichever colour reaches that count first).
+
+### RunState (betting-relevant parts)
+
+- `chips` — the real balance. Only mutated by `addChips`/`spendChips` (general-purpose) and, for the betting flow specifically, `resolveActiveBets()`.
+- `activeBets` — the list of pending `Bet`s. Lives here (not in `BettingTable`) because `BettingTable` is screen-local and gets recreated on screen transitions; bets must outlive that.
+- `resolveActiveBets()` — the single settlement point (see Core Concepts #4).
+- `clearActiveBets()` — player-initiated clear, no chip movement.
+
+## End-to-End Code Flow
+
+1. **Screen entry** — `BettingScreen` constructs a `BettingTable`, which immediately calls `rebuildLayout()`, reading `RunState.getTiles()` and generating a full `BettingTableLayout`. It also re-creates `Chip` visuals for any bets already in `RunState.activeBets` (surviving a screen transition).
+2. **Per-frame** — `BettingTable.update(delta)` checks if the tile list changed since last frame (cheap `equals` comparison) and rebuilds if so; also prunes chip visuals whose `Bet` was removed elsewhere (e.g. by settlement).
+3. **Player drags a chip** — `ChipDragController.touchDown` hit-tests the tray/placed chips, `touchDragged` finds the nearest `BetZone` within `TableLayoutConfig.CHIP_SNAP_RADIUS`, `touchUp` calls `BettingTable.placeBet` (or `discardChip` if not over a zone).
+4. **placeBet** — computes `amount` from the chip's denomination percentage of the real balance, validates it fits in the unreserved balance, creates a `Bet`, adds it to `RunState.activeBets` and a `Chip` to `BettingTable.placedChips`. No chips are deducted.
+5. **Spin** — the player transitions to `GameScreen`; `Ball` physics resolves a winning `Tile`; `RunState.setLastTile()` is set and `resolveActiveBets()` runs, settling every active bet in one shot and clearing the list.
+6. **Back to BettingScreen** — a new `BettingTable` is constructed, re-reading whatever's left in `RunState` (should be empty after settlement, or contain a `clearBets()`'d state).
+
+## Design Patterns Used
+
+- **Generate-from-scratch over incremental patching** — `TableLayoutGenerator` never mutates an existing layout; it's always a pure function from the current tile list to a new one. Simpler to reason about at the cost of some redundant object allocation each rebuild (acceptable at this scale).
+- **Uniform abstraction to avoid special-casing** — `BetZone` lets every bet type share one code path through input handling and payout math.
+- **Delegation over conditionals for extensibility** — `Tile` delegates colour/texture to `TileType`; new tile types are new subclasses, not new `switch`/`instanceof` branches in the rendering code.
+- **Single source of truth, screen-local views** — `RunState` owns persistent state (chips, tiles, active bets); `BettingTable` is a disposable, screen-local presentation layer rebuilt from `RunState` each time.
+- **Reserve/settle separation** — chip balance mutation is isolated to exactly one method (`resolveActiveBets`), making the "what can go wrong with money" surface area small and auditable.
+
+## How to Contribute
+
+**Adding a new bet type** (e.g. a hypothetical "corner-of-the-board" special bet):
+1. Add the enum value + payout multiplier to `BetType`.
+2. Add a `build<Name>Zones(...)` method to `TableLayoutGenerator`, following the existing pattern (build a `Polygon` hit area, a chip anchor `Vector2`, and the covered-tiles list), and call it from `generate()`.
+3. If it needs a dedicated shape (not just the generic light-grey snap marker), add fill/outline/label handling in `BettingTable.render()`/`drawZoneLabels()` — see how outside/dozen zones do it.
+4. Nothing in `ChipDragController` needs to change — it already handles any `BetZone`.
+
+**Adding a new tile type** (e.g. `SilverTile`):
+1. Create a class in `io.wasabi.urg.elements.tiles` extending `TileType`.
+2. Override whichever of `setColour`/`getTexture`/`isRed`/`isBlack`/`isGreen`/`drawTextures`/`drawOverlay`/`drawOutline`/`onLanded` differ from the default. If the tile's true visual comes from a mesh/overlay rather than the base `texture` field (see `NullTile`/`StripedTile`), make sure to override `getTexture()` too, or the betting table will show the wrong flat colour instead of the real pattern.
+3. Nothing in `BettingTable` or `TableLayoutGenerator` needs to change — texture and colour are pulled generically.
+
+**Changing table geometry** (cell size, strip widths, etc.): everything is in `TableLayoutConfig` — never hardcode a magic number elsewhere in `betting`/`BettingTable`.
+
+## Gotchas & Footguns
+
+- **`getZonesOfType`/`outsideCategoryZones` rebuild a filtered list every call.** Call once per frame in `render()` and pass the result around — don't call it inside a loop.
+- **`FONT` is a shared static `BitmapFont`** (also used by `Tile` for wheel-pocket numbers). Any scale/colour change made for betting-table text (`drawZoneLabels`) is saved before and restored after — if you add new font tweaks here, follow the same save/restore pattern or you'll corrupt rendering elsewhere in the same frame.
+- **`ShapeRenderer`/`SpriteBatch` `begin()`/`end()` should be called once per group of draws, not once per zone.** Calling it per-zone turns a couple of draw calls into dozens and gets worse as the table grows procedurally.
+- **`PocketColor` is a summary, not ground truth.** Never use it for RED/BLACK outside-bet membership — always check `tile.isRed()`/`isBlack()` directly, since a tile can belong to both or neither.
+- **Duplicate-number zones can have more than one covered tile.** Code that assumes `zone.getCoveredTiles().get(0)` is "the" tile (fine for reading its number/texture, since duplicates share a number) should not assume `size() == 1`.
+- **`ROWS` is fixed at 3 and `DOZEN_COUNT` is fixed at 3** — both assume a real-table-shaped layout. If either ever needs to be genuinely variable, `TableLayoutGenerator`'s column-boundary math (`buildDozenZones`, `assignGridPositions`) will need re-deriving, not just the constant changed.
+- **There is currently no test suite** for this project (no JUnit dependency, no headless libGDX backend configured). `TableLayoutGenerator` is written to be pure/testable in principle, but `Tile` requires a live Box2D world + GL context to construct, so an isolated unit test would need a headless harness that doesn't exist yet.
