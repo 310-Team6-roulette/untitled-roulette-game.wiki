@@ -1,2 +1,16 @@
 # Mistakes
+Throughout this project there was confusion regarding the workflow which led to mistakes being made at times, below is a list of them alongside steps we made to prevent them from happening again.
+#### Commits on Main
+This was during the initial setup phase, when importing the library and setting up the project, it was done on main instead of a separate branch. After checking in with the brief, we realized that it was better to do this through a PR, and we have not done a raw commit on main since.
+#### Squashing Commits
+Initially, our PRs into our `dev` branch were not squashed, this is as we were used to the workflow merging every commit made on a branch for history tracking. After confirming with the brief we switched to squashing every PR that was made.
 
+In another case later down the line regarding [#67](https://github.com/IKIAT-Y/untitled-roulette-game/pull/67), a squash and merge was done through the command line locally (following GitHub's directions) but GitHub did not treat it as a proper merge, so it had to be merged again resulting in a duplicate commit. We have decided to not squash and merge locally after this.
+#### PRs, Reviews and Comments
+Initially, we did not use the code review function on GitHub and left generic comments for our code review, this was done for smaller features and we considered it okay, but as seen on [#38](https://github.com/IKIAT-Y/untitled-roulette-game/pull/38) a big PR was treated the same way. 
+Issues were also not linked to the PRs themselves and the descriptions didn't mention any connected issues either.
+After discussion with team members we laid down some more strict rules regarding PRs:
+- PRs should always mention a connected issue.
+- PRs should have a description of what was changed, the level of detail is up to the writer but it should at least cover everything that was implemented.
+- A review should be requested by either the person opening the PR, or a reviewer volunteering to review the PR themselves. They then should read through the changes and suggest comments if applicable.
+- After the review, either the reviewer or the original PR opener will **squash** and merge the branch.
