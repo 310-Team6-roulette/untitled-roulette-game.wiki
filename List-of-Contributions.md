@@ -1,2 +1,10 @@
 A list of all the contributors and what they did.
 
+Tony Dang Tran
+- Spin Button: Implemented the roulette wheel spin button with three visual states: ready to spin, unavailable when no bet has been placed, and spin in progress. The button updates dynamically based on the current game state.
+- Bull Rush Card: Implemented the Bull Rush card which allowed the player to trigger an additional spin when the ball lands on a "6" tile.
+- Free Spin System: Added reusable free-spin functionality to support Bull Rush and future cards or game mechanics that grant additional spins without consuming the player's remaining spins.
+- Ticket Display: Added the UI display for the player's current ticket balance.
+- Quota Progress Bar: Contributed to the implementation of the quota progress bar, allowing players to visually track their progress toward the current round quota.
+- Initial Quota UI: Contributed to the initial design and implementation of the quota-related user interface.
+
