@@ -14,10 +14,10 @@ This project aims to develop a roguelike game which draws on attributes from the
   - Shop where the player may purchase upgrades
 - Persistent high-score.
 - Suitable assets including pixel art and background music.
-- Implement standard menu interface (settings, quit, title page).
 
 ### **Milestone 2 – Weeks 7-11 (5 weeks, A2 dates)**
 - Implement a tutorial
+- Implement standard menu interface (settings, quit, title page).
 - Different difficulties that unlock as you beat previous difficulties
 - More upgrade variance
 - Alternative bosses to each boss
