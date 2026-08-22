@@ -81,16 +81,6 @@ io.wasabi.urg.elements.card
 
 ---
 
-## Component Patterns
-
-TBD
-
-// Good
-
-// Bad
-
----
-
 ## Comments and Documentation
 
 - Write self-documenting code when possible
