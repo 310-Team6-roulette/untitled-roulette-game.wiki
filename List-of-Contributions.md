@@ -7,4 +7,5 @@ Tony Dang Tran
 - Ticket Display: Added the UI display for the player's current ticket balance.
 - Quota Progress Bar: Contributed to the implementation of the quota progress bar, allowing players to visually track their progress toward the current round quota.
 - Initial Quota UI: Contributed to the initial design and implementation of the quota-related user interface.
+- Created most of the feature requests on the "issues" based on our specifications of A1. 
 
