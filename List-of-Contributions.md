@@ -9,3 +9,12 @@ Tony Dang Tran
 - Initial Quota UI: Contributed to the initial design and implementation of the quota-related user interface.
 - Created most of the feature requests on the "issues" based on our specifications of A1. 
 
+Raymond Wang (nway919)
+- Roulette wheel: Implemented the roulette wheel's procedural generation.
+- Roulette pockets/tiles: Implemented the tiles generation and visualisation.
+- Tile types: Implemented the framework for tile modifiers and made some modifiers (Gold, Metallic, Striped)
+- Shop: Updated the UI to what it looks like now.
+- Tooltips: Implemented the entire tooltips framework.
+- Tweens: Implemented the entire tweening library.
+- Managers: Implemented managers for Renderers and Fonts.
+- Artwork: Some card and tile textures
