@@ -1,4 +1,4 @@
-A list of all the contributors and what they did.
+## A list of all the contributors and what they did.
 
 Tony Dang Tran (mdan759)
 - Spin Button: Implemented the roulette wheel spin button with three visual states: ready to spin, unavailable when no bet has been placed, and spin in progress. The button updates dynamically based on the current game state.
@@ -10,7 +10,7 @@ Tony Dang Tran (mdan759)
 - Used SonarQube and SonarCloud while coding to continuously improve code security. Fixed most of the medium and high issues on SonarCloud
 - Refactored AbstractCharm class to fit code convention, settled on Charm class. 
 - Created most of the feature requests on the "issues" based on our specifications of A1. 
-
+---
 Raymond Wang (nway919)
 - Roulette wheel: Implemented the roulette wheel's procedural generation.
 - Roulette pockets/tiles: Implemented the tiles generation and visualisation.
@@ -21,7 +21,7 @@ Raymond Wang (nway919)
 - Managers: Implemented managers for Renderers and Fonts.
 - Artwork: Some card and tile textures
 - Various bug fixes
-
+---
 Jonathan Wu (jwu867)
 - Documentation: Wrote the README, CONTRIBUTING, CODE_OF_CONDUCT, and a large portion of the Wiki pages.
 - Betting Screen: Implemented the betting screen, and buttons to jump between the game and betting screen.
@@ -30,3 +30,4 @@ Jonathan Wu (jwu867)
 - Payouts: Implemented bet specific payouts and logic handling which chips are placed on which bets.
 - Artwork: Chip textures
 - Various bug fixes
+---
