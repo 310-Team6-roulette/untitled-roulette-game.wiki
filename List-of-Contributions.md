@@ -21,3 +21,12 @@ Raymond Wang (nway919)
 - Managers: Implemented managers for Renderers and Fonts.
 - Artwork: Some card and tile textures
 - Various bug fixes
+
+Jonathan Wu (jwu867)
+- Documentation: Wrote the README, CONTRIBUTING, CODE_OF_CONDUCT, and a large portion of the Wiki pages.
+- Betting Screen: Implemented the betting screen, and buttons to jump between the game and betting screen.
+- Betting table: Implemented the betting table's procedural generation.
+- Chips: Implemented drag and drop logic for chips, and snapping to locations on the grid.
+- Payouts: Implemented bet specific payouts and logic handling which chips are placed on which bets.
+- Artwork: Chip textures
+- Various bug fixes
