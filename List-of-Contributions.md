@@ -7,6 +7,8 @@ Tony Dang Tran (mdan759)
 - Ticket Display: Added the UI display for the player's current ticket balance.
 - Quota Progress Bar: Contributed to the implementation of the quota progress bar, allowing players to visually track their progress toward the current round quota.
 - Initial Quota UI: Contributed to the initial design and implementation of the quota-related user interface.
+- Used SonarQube and SonarCloud while coding to continuously improve code security. Fixed most of the medium and high issues on SonarCloud
+- Refactored AbstractCharm class to fit code convention, settled on Charm class. 
 - Created most of the feature requests on the "issues" based on our specifications of A1. 
 
 Raymond Wang (nway919)
