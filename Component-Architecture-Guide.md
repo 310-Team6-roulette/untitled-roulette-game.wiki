@@ -357,5 +357,3 @@ This is stored in `managers/CharmPool.java` and we want to just add a new entry 
 For us we will add in `RedCharm::new`, and that should be all!
 
 Now you should be able to go into the shop and try out the new charm you've made.
-
-## Gotchas and Footguns
