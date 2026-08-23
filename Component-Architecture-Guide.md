@@ -174,6 +174,10 @@ Owns three things: bet placement/removal, the chip tray, and rendering. Key meth
 This section documents the system for items in the game, how they work, and how to add more for incoming developers.
 
 ## Table of Contents
+- [Package Map](#package-map-1)
+- [Core Concepts](#core-concepts-1)
+- [End-to-end Code Flow](#end-to-end-code-flow-1)
+- [How to Contribute](#how-to-contribute-1)
 
 ## Package Map
 
