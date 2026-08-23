@@ -18,3 +18,4 @@ Raymond Wang (nway919)
 - Tweens: Implemented the entire tweening library.
 - Managers: Implemented managers for Renderers and Fonts.
 - Artwork: Some card and tile textures
+- Various bug fixes
