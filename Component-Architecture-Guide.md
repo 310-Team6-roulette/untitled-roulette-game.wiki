@@ -201,6 +201,161 @@ The same applies for charms.
 
 ## End-to-End Code Flow
 
+### Cards
+1. `triggerEffects()` is called, and a list of possible sources are:
+- `roundStart` - The round has started
+- `roundEnd` - The round has ended through player win
+- `beforeSpin` - The ball has begun to spin
+- `afterSpin` - The ball has landed on a tile, the tile is stored in `RunState`'s `lastTile`, and can be retrieved through `getLastTile()`.
+- `charmConsumed` - A charm has been consumed
+- More effects can be added as the project needs.
+2. Every owned card by the player will be called with their individual effects, even if the card has an empty function for them.
+
+### Charms
+1. (OPTIONAL) The player selects tiles through `GameScreen`'s `handleTileSelectionInput()`.
+2. The player clicks and drags the charm through `CharmInputHandler` onto the wheel to consume it.
+3. The charm's `consume()` is called, which will call `requirements()`.
+4. `consume()`'s effects will only trigger if `requirements()` are met.
+- Note that the `requirements()` for the charm activation is completely up to the implementer. Refer to the currently in game charms for more detail.
+
 ## How to Contribute
+### Making a new Card
+Let's make a new card from scratch!
+For this example, we'll be replicating the currently in-game "Green Card".
+
+Before we start, we'll have to decide on our class name, so since our card is called Green Card, we'll name it `GreenCard.java` and place it in our `card` folder.
+
+#### Textures
+Cards only need one texture of size `48x64`, do your art and **upscale** the image to `96x128`.
+Save this image into `assets/cards` with the same name as your class with a `.png` extension, in our case it would be `GreenCard.png`.
+
+#### Setting up the class
+Now we can go inside of our newly created `GreenCard.java`, and we want to make it extend the base `Card` abstract class.
+Then in our constructor, we can provide the rarity, title and description of our card.
+```java
+public class GreenCard extends Card {
+    public GreenCard() {
+        super(Rarity.COMMON);
+        tooltip.setTitle("Green Card");
+        tooltip.setDescription("[GREEN]Green [BLACK]tiles give [RED]3x [BLACK]payout");
+    }
+}
+```
+LibGDX's text supports markup! refer to [their page](https://libgdx.com/wiki/graphics/2d/fonts/color-markup-language) on it for more details.
+
+#### Implementing our card
+Since our card affects all green tiles, we should make it modify the payout modifier on every green tile on round start.
+So we should override the `roundStartEffect()` function and do our own implementation:
+```java
+@Override
+public void roundStartEffect() {
+    triggerDisplay(); // Display the card trigger effect so the user knows this card triggered
+    List<Tile> tiles = Roulette.getInstance().getGameScreen().getWheel().getTiles(); // Get the current tiles
+    for (Tile tile : tiles) {
+        if (tile.getType().isGreen()) { // If it's green...
+            tile.setBetMultiplier(tile.getBetMultiplier() * 3f); // Multiply the payout multiplier by 3!
+        }
+    }
+}
+```
+Now our card's code is done! But that is not all!
+
+#### Adding our card into the card pool
+The game uses a card pool to keep track of unowned cards, no duplicates are allowed.
+This can be found in `managers/CardPool.java`.
+In the constructor function here, we want to add our newly made card into the mix, it is a common card so we will add it to the pool of commons:
+
+``commonCards.add(new GreenCard());``
+
+and we're good!
+Now if you go in the game you should be able to see the card in all of its glory (if you manage to find it in the shop, that is)
+
+### Making a new Charm
+Let's make a charm from scratch!
+We'll replicate the game's red charm for this example, it allows us to select up to 2 tiles and change them to red.
+
+Like the card example, we'll need to make a new class but in the `charms` folder this time, we'll name it `RedCharm.java`.
+
+#### Textures
+Unlike cards, charms don't have a set resolution for the initial texture, as long as it is 64x64 it will be fine!
+Save the texture with a `.png` extension into `assets/charms` with the same name as your class, so in our case `RedCharm.png`.
+
+#### Setting up the class
+Inside of our class, we want to extend `Charm` and override the `consume()` and `requirements()` methods.
+In our constructor, we'll call the super constructor and set our charm's title and description using the `Tooltip` inside of it.
+```java
+public class RedCharm extends Charm {
+    public RedCharm() {
+        super();
+        tooltip.setTitle("Red Charm");
+        tooltip.setDescription("Choose up to two tiles, turn them into red tiles.");
+    }
+
+    @Override
+    public void consume() {
+        if (requirements()) {
+            super.consume(); // remember to call consume on the super class
+        }
+    }
+
+    @Override
+    public boolean requirements() {
+        return true;
+    }
+}
+```
+You should end up with something like the above.
+
+#### Implementing consume()
+Now we will implement what the charm will do upon consumption.
+```java
+@Override
+public void consume() {
+	if (requirements()) {
+		super.consume();
+		List<Tile> selectedTiles = Roulette.getInstance().getRunState().getSelectedTiles(); // Get the user's selected tiles
+		for (Tile tile : selectedTiles) {
+			tile.setColor(TileType.TileColour.RED); // Set them to red
+		}
+		Roulette.getInstance().getRunState().clearSelectedTiles(); // Clear any tiles we have
+		removeAndReturnToPool(); // Return the charm into the charm pool (we can't hold duplicates!)
+		SoundManager.getInstance().playSound("charmConsume"); // Play the sound consume sound
+	}
+}
+```
+
+#### Implementing requirements()
+As for requirements, basically all charms need to check if the wheel is currently in motion.
+Then for our case we need to check if at least one tile is selected but not more than 2.
+```java
+@Override
+public boolean requirements() {
+	if (Roulette.getInstance().getGameScreen().getWheel().isSpinning()) { // Check if wheel is spinning
+		Roulette.getInstance().getGameScreen().addParticle(new FloatingText("You cannot use charms while the wheel is spinning!", getX(), getY(), Color.RED, 1f));
+		SoundManager.getInstance().playSound("error");
+		return false;
+	}
+
+	List<Tile> selectedTiles = Roulette.getInstance().getRunState().getSelectedTiles();
+	if (selectedTiles.isEmpty()) { // No tiles selected
+		Roulette.getInstance().getGameScreen().addParticle(new FloatingText("Select at least one tile!", getX(), getY(), Color.RED, 1f));
+		SoundManager.getInstance().playSound("error");
+	} else if (selectedTiles.size() > 2) { // More than 2
+		Roulette.getInstance().getGameScreen().addParticle(new FloatingText("You can only select up to two tiles!", getX(), getY(), Color.RED, 1f));
+		SoundManager.getInstance().playSound("error");
+	} else { // All good!
+		return true;
+	}
+	return false;
+}
+```
+And that should be it for our implementation!
+
+#### Adding to the charm pool
+Now we need to add the charm into the pool so that the game can actually put it in the shop.
+This is stored in `managers/CharmPool.java` and we want to just add a new entry into the `CHARM_SUPPLIERS` list.
+For us we will add in `RedCharm::new`, and that should be all!
+
+Now you should be able to go into the shop and try out the new charm you've made.
 
 ## Gotchas and Footguns
