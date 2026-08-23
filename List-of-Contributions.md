@@ -31,3 +31,9 @@
 - Artwork: Chip textures
 - Various bug fixes
 ---
+### Susan Shi (sshi443)
+- Charm basic functionality: Implemented inital basic functionality for the charms (i.e. displaying them correctly on the screen and being able to interact with them).
+- Charm consumption: Started on the implementation of being able to consume charms. Eventually handed over to Hanxiang to implement.
+- UI Overhaul: Reworked the main game screen looked. Created a background for the game and recolored various UI elements. Created the background image for the roulette wheel. Also added a background to the betting screen.
+- Game Icon: Created artwork for the game icons.
+- Code Review: Reviewed various pull requests. 
