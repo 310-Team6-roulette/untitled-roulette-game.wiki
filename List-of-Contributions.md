@@ -1,6 +1,6 @@
 ## A list of all the contributors and what they did.
 
-Tony Dang Tran (mdan759)
+### Tony Dang Tran (mdan759)
 - Spin Button: Implemented the roulette wheel spin button with three visual states: ready to spin, unavailable when no bet has been placed, and spin in progress. The button updates dynamically based on the current game state.
 - Bull Rush Card: Implemented the Bull Rush card which allowed the player to trigger an additional spin when the ball lands on a "6" tile.
 - Free Spin System: Added reusable free-spin functionality to support Bull Rush and future cards or game mechanics that grant additional spins without consuming the player's remaining spins.
@@ -11,7 +11,7 @@ Tony Dang Tran (mdan759)
 - Refactored AbstractCharm class to fit code convention, settled on Charm class. 
 - Created most of the feature requests on the "issues" based on our specifications of A1. 
 ---
-Raymond Wang (nway919)
+### Raymond Wang (nway919)
 - Roulette wheel: Implemented the roulette wheel's procedural generation.
 - Roulette pockets/tiles: Implemented the tiles generation and visualisation.
 - Tile types: Implemented the framework for tile modifiers and made some modifiers (Gold, Metallic, Striped)
@@ -22,7 +22,7 @@ Raymond Wang (nway919)
 - Artwork: Some card and tile textures
 - Various bug fixes
 ---
-Jonathan Wu (jwu867)
+### Jonathan Wu (jwu867)
 - Documentation: Wrote the README, CONTRIBUTING, CODE_OF_CONDUCT, and a large portion of the Wiki pages.
 - Betting Screen: Implemented the betting screen, and buttons to jump between the game and betting screen.
 - Betting table: Implemented the betting table's procedural generation.
