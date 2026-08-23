@@ -22,6 +22,27 @@
 - Artwork: Some card and tile textures
 - Various bug fixes
 ---
+### Hanxiang Wang (hwan931)
+- Created ball: Different states while dropping, uses Box2D physics to collide with frets with delta timing.
+- Game Manager refactoring: Moved game manager functionality into Roulette
+- Round system: Transitions between gameplay, result screen, shop and back to gameplay
+- Round information tracking, boss round tracking.
+- Boss System: Boss pool management, boss round setting, base boss class and effects management
+- Made two bosses: The Bartender, The Gamer
+- Card System: Base card class, card pool, rarity, pricing, visual rendering, effects
+- Charm System: Base charm class, charm pool, charm effect management and requirement management
+- Item UI Panel: Auto snapping and position UI element for both Cards and Charms
+- Round Info Panel: Panel on the left that takes round and run information and displays it
+- Win Breakdown Animation: Upon winning shows a visual display of how the players winnings is calculated
+- Game Music: Self-made bg track made in FL Studio
+- Art: Made simple art for Black Card, Odd Card, Green Card, Extra Change, Extra Credit, Red Card, Even Card, Bull Rush
+- SFX: Created sound effects in FL Studio, a mix of modifying samples from Splice and using Synths.
+- General bug fixes around all areas of the game
+- Added flat bonus mechanics: Goes between getting the winning stake and the payout multiplier.
+- Modifications to bet resolution calculations (For adding flat multipliers)
+- Floating Text: A temporary particle-like visual display used for showing card triggers and error messages.
+- General rebalance of round payouts and card and charm prices.
+---
 ### Jonathan Wu (jwu867)
 - Documentation: Wrote the README, CONTRIBUTING, CODE_OF_CONDUCT, and a large portion of the Wiki pages.
 - Betting Screen: Implemented the betting screen, and buttons to jump between the game and betting screen.
