@@ -1,3 +1,9 @@
+A page on some crucial systems in the project and how to navigate around them.
+
+## Quick Access
+- [Betting System](#betting-system-architecture)
+- [Cards/Charms System](#cards--charms-architecture)
+
 # Betting System Architecture
 
 This page documents the roulette betting system: how the table is generated, how bets are placed and settled, and how it ties into the wheel/tile system. It's aimed at a developer onboarding onto the project for the first time.
