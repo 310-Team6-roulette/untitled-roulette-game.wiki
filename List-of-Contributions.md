@@ -58,3 +58,11 @@
 - UI Overhaul: Reworked the main game screen looked. Created a background for the game and recolored various UI elements. Created the background image for the roulette wheel. Also added a background to the betting screen.
 - Game Icon: Created artwork for the game icons.
 - Code Review: Reviewed various pull requests. 
+---
+### Taiki Yorifuji (tyor819)
+* Core Systems: Implemented the game manager, run state, ticket system, and quota progression.
+* Cards and Charms: Added various cards, charms, tile effects, and matching artwork.
+* Shop: Implemented buying, selling, rerolls, random offers, pricing, and ownership limits.
+* UI: Added card indicators and contributed to shop-related UI behaviour.
+* Documentation: Added feature request and bug report templates.
+* Code Review: Reviewed pull requests and provided feedback.
