@@ -169,3 +169,38 @@ Owns three things: bet placement/removal, the chip tray, and rendering. Key meth
 - **Duplicate-number zones can have more than one covered tile.** Code that assumes `zone.getCoveredTiles().get(0)` is "the" tile (fine for reading its number/texture, since duplicates share a number) should not assume `size() == 1`.
 - **`ROWS` is fixed at 3 and `DOZEN_COUNT` is fixed at 3** — both assume a real-table-shaped layout. If either ever needs to be genuinely variable, `TableLayoutGenerator`'s column-boundary math (`buildDozenZones`, `assignGridPositions`) will need re-deriving, not just the constant changed.
 - **There is currently no test suite** for this project (no JUnit dependency, no headless libGDX backend configured). `TableLayoutGenerator` is written to be pure/testable in principle, but `Tile` requires a live Box2D world + GL context to construct, so an isolated unit test would need a headless harness that doesn't exist yet.
+
+# Cards & Charms Architecture
+This section documents the system for items in the game, how they work, and how to add more for incoming developers.
+
+## Table of Contents
+
+## Package Map
+
+All cards are placed in `io.wasabi.urg.elements.card`, and charms are placed in `io.wasabi.urg.elements.charms`.
+- The abstract base class for cards is `Card.java`.
+- The abstract base class for charms is `Charm.java`.
+All cards and charms extend off their base abstract class, and are placed in the same package.
+
+Both of these packages rely on the following:
+- `io.wasabi.urg.state.RunState` for handling events. This is what triggers card effects during the round through `triggerEffects()` and tells charms what tiles are currently selected through `getSelectedTiles()`.
+- `io.wasabi.urg.managers.TextureManager` for acquiring textures. Textures placed inside `assets/cards` and `assets/charms` are automatically placed inside of `TextureManager`, and each card and charm automatically tries to map its class name to an asset inside `TextureManager`.
+- `io.wasabi.urg.managers.CardInputHandler` and `io.wasabi.urg.managers.CharmInputHandler` to handle player input for these items.
+
+## Core Concepts
+
+### 1. Item abstraction
+All cards are treated as `Card` and all charms are treated as `Charm`. 
+This allows the other sectors of the game to treat every type of card/charm as one, this allows everything regarding card/charm effects to be triggered in one place. Adding a new type of card trigger only requires changing `triggerEffects()` inside `RunState` and the base `Card` class, with no refactoring required for existing cards.
+If a card triggers on a certain condition, all it needs to do is override the equivalent event trigger in the base class.
+
+### 2. Item functionality should never go out of its own class
+Functionality should always be encapsulated in its own class. Take Ouroboros for example, it applies visuals to the previously landed tile. It must do this within `Ouroboros.java` and nowhere else. This keeps classes tidy and ensures that the card type is the only point of failure for its own functionality. 
+Everything you will need is acquirable through singleton managers and the information that `Card` holds.
+The same applies for charms.
+
+## End-to-End Code Flow
+
+## How to Contribute
+
+## Gotchas and Footguns
