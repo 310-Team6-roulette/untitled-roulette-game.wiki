@@ -1,5 +1,4 @@
-## A list of all the contributors and what they did.
-
+# A1 Release (v1.0.0)
 ### Tony Dang Tran (mdan759)
 - Spin Button: Implemented the roulette wheel spin button with three visual states: ready to spin, unavailable when no bet has been placed, and spin in progress. The button updates dynamically based on the current game state.
 - Bull Rush Card: Implemented the Bull Rush card which allowed the player to trigger an additional spin when the ball lands on a "6" tile.
@@ -10,7 +9,7 @@
 - Used SonarQube and SonarCloud while coding to continuously improve code security. Fixed most of the medium and high issues on SonarCloud
 - Refactored AbstractCharm class to fit code convention, settled on Charm class. 
 - Created most of the feature requests on the "issues" based on our specifications of A1. 
----
+
 ### Raymond Wang (nway919)
 - Roulette wheel: Implemented the roulette wheel's procedural generation.
 - Roulette pockets/tiles: Implemented the tiles generation and visualisation.
@@ -21,7 +20,7 @@
 - Managers: Implemented managers for Renderers and Fonts.
 - Artwork: Some card and tile textures
 - Various bug fixes
----
+
 ### Hanxiang Wang (hwan931)
 - Created ball: Different states while dropping, uses Box2D physics to collide with frets with delta timing.
 - Game Manager refactoring: Moved game manager functionality into Roulette
@@ -42,7 +41,7 @@
 - Modifications to bet resolution calculations (For adding flat multipliers)
 - Floating Text: A temporary particle-like visual display used for showing card triggers and error messages.
 - General rebalance of round payouts and card and charm prices.
----
+
 ### Jonathan Wu (jwu867)
 - Documentation: Wrote the README, CONTRIBUTING, CODE_OF_CONDUCT, and a large portion of the Wiki pages.
 - Betting Screen: Implemented the betting screen, and buttons to jump between the game and betting screen.
@@ -51,14 +50,14 @@
 - Payouts: Implemented bet specific payouts and logic handling which chips are placed on which bets.
 - Artwork: Chip textures
 - Various bug fixes
----
+
 ### Susan Shi (sshi443)
 - Charm basic functionality: Implemented inital basic functionality for the charms (i.e. displaying them correctly on the screen and being able to interact with them).
 - Charm consumption: Started on the implementation of being able to consume charms. Eventually handed over to Hanxiang to implement.
 - UI Overhaul: Reworked the main game screen looked. Created a background for the game and recolored various UI elements. Created the background image for the roulette wheel. Also added a background to the betting screen.
 - Game Icon: Created artwork for the game icons.
 - Code Review: Reviewed various pull requests. 
----
+
 ### Taiki Yorifuji (tyor819)
 * Core Systems: Implemented the game manager, run state, ticket system, and quota progression.
 * Cards and Charms: Added various cards, charms, tile effects, and matching artwork.
@@ -66,3 +65,22 @@
 * UI: Added card indicators and contributed to shop-related UI behaviour.
 * Documentation: Added feature request and bug report templates.
 * Code Review: Reviewed pull requests and provided feedback.
+
+# A2 Release
+### Bryan Quach (SimonB-Engineer)
+* 
+
+### Takahiro Kanaizumi (Takahiro-uni)
+*
+
+### Mansher Bhullar (MansherB)
+*
+
+### Jeffrey Song (JeefJerky)
+*
+
+### Tevita 'Akau'ola (taka052)
+*
+
+### Wayne Tian (WayneTian0929)
+*
