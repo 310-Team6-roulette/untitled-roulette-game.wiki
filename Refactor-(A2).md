@@ -18,4 +18,16 @@ runState.triggerEffects(EffectType.ROUND_START);
 This structural change was intentionally kept focused on the triggered effects system. All existing effect behaviour, as well as the general codebase behaviour, was preserved while the underlying implementation was made more maintainable.
 
 ## Maintainability and Technical Debt
+Because the original string-based implementation had to be duplicated throughout the codebase, it introduced technical debt. Not only that, any string could be passed to effect methods, so a typo such as:
+```
+triggerEffects("roundstart");
+```
+would only be detectable at runtime, as it would compile successfully.
+
+By changing this to an `EffectType` enum, the events become part of the program's type system, so invalid effect types are detected at compile time. Additionally, the event definitions are centralised, reducing the risk of accidental typos or inconsistent names across the codebase.
+
+These changes also improve code documentation, navigation, and refactoring. While a `String` does not provide any indication of what a valid event type is, `EffectType` clearly communicates what the defined lifecycle events are. In addition, because these events are defined, IDEs can locate instances of these specific effect types, making it easier to identify when and where an event is triggered and handled. This makes modifying any effects safer, as references to a specific enum value can be updated without manually searching through arbitrary string literals.
+
+
+## Future Changes
 TBD
