@@ -1,4 +1,5 @@
-# Mistakes
+
+## A1 (v1.0.0)
 Throughout this project there was confusion regarding the workflow which led to mistakes being made at times, below is a list of them alongside steps we made to prevent them from happening again.
 #### Commits on Main
 This was during the initial setup phase, when importing the library and setting up the project, it was done on main instead of a separate branch. After checking in with the brief, we realized that it was better to do this through a PR, and we have not done a raw commit on main since.
@@ -14,3 +15,16 @@ After discussion with team members we laid down some more strict rules regarding
 - PRs should have a description of what was changed, the level of detail is up to the writer but it should at least cover everything that was implemented.
 - A review should be requested by either the person opening the PR, or a reviewer volunteering to review the PR themselves. They then should read through the changes and suggest comments if applicable.
 - After the review, either the reviewer or the original PR opener will **squash** and merge the branch.
+
+## A2
+### 28th September 2026: `dev` branch in main repository failed to compile
+**What happened:** While reviewing charm pull requests [#156](https://github.com/310-Team6-roulette/untitled-roulette-game/pull/156) and [#161](https://github.com/310-Team6-roulette/untitled-roulette-game/pull/161) separately, there seemed to be no issues with code compilation or implementation behaviour. However, both pull requests used different approaches to importing the charms in `CharmPool`: one used a generic `*`, while the other used individual imports. Since the individual imports was missing the charm introduced by the other pull request, it caused a compilation error after they were both merged to the `dev` branch.
+
+**Why:** While the standard workflow was followed, this problem was primarily caused by delays in reviewing pull requests. As many pull requests began to accumulate, it became far more difficult to verify how their changes would interact when they merged together.
+
+**Impact:** The impact was minimal as the compilation error was identified quickly and immediately fixed with issue [#168](https://github.com/310-Team6-roulette/untitled-roulette-game/issues/168).
+
+**Corrective actions:**
+- Increase the priority in reviewing pull requests, rather than just developing code
+- Notify team members in the main communication channel whenever a pull request is uploaded
+
